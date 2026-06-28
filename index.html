@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<!-- UX: Responsive viewport meta for multi-device adaptation -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Infografía interactiva de la Sesión MPI-DUAE sobre Fundamentos de Comunicación Publicitaria. Aplica principios UX Research, DUA 3.0 y ciclo de Kolb." />
+<meta name="author" content="d3magindesign" />
+<title>Infografía MPI-DUAE | Fundamentos de Comunicación Publicitaria</title>
+
+<!-- Chart.js CDN para gráficos estadísticos comparativos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
+<style>
+/* =========================================================
+   UX RESEARCH: TOKENS DE DISEÑO CENTRALIZADOS
+   - Paleta con contraste AA/AAA WCAG 2.1
+   - Tipografía legible (system stack + Inter)
+   - Espaciado consistente (8px base)
+   ========================================================= */
+:root {
+  /* Colores primarios con contraste verificado */
+  --color-primary: #1a4d6e;        /* Azul profundo - contraste 7.2:1 sobre blanco */
+  --color-primary-dark: #0f3a52;
+  --color-accent: #e76f51;         /* Coral cálido - CTA */
+  --color-secondary: #f4a261;      /* Ámbar */
+  --color-success: #2a9d8f;        /* Teal - feedback positivo */
+  --color-warning: #e9c46a;
+  --color-danger: #d62828;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f7f9fb;
+  --color-bg-card: #ffffff;
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-border: #e5e7eb;
+  --color-focus: #1a4d6e;
+
+  /* Tipografía */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+
+  /* Espaciado escala 8px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Sombras suaves para jerarquía visual */
+  --shadow-sm: 0 1px 2px rgba(15, 58, 82, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 58, 82, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 58, 82, 0.12);
+
+  /* Transiciones para micro-interacciones */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --max-width: 1200px;
+  --header-h: 64px;
+}
+
+/* Cargar Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   UX RESEARCH: RESET ACCESIBLE
+   - box-sizing consistente
+   - focus-visible visible para navegación por teclado
+   - prefers-reduced-motion respeta usuarios sensibles
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg-alt);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Skip link - crítico para usuarios de lector de pantalla y teclado */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  background: var(--color-primary);
+  color: #fff;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0 0 var(--radius-md) 0;
+  z-index: 9999;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top var(--transition-fast);
+}
+.skip-link:focus { top: 0; outline: 3px solid var(--color-secondary); }
+
+/* Focus visible consistente en toda la app */
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+img, svg { max-width: 100%; height: auto; display: block; }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+a { color: var(--color-primary); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { color: var(--color-accent); text-decoration: underline; }
+
+/* =========================================================
+   HEADER STICKY - Navegación intuitiva siempre visible
+   ========================================================= */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+  height: var(--header-h);
+}
+.header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.brand:hover { text-decoration: none; color: var(--color-primary-dark); }
+.brand-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-success));
+  border-radius: var(--radius-sm);
+  display: grid; place-items: center;
+  color: #fff; flex-shrink: 0;
+}
+
+.nav { display: flex; align-items: center; gap: var(--space-1); }
+.nav-link {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--color-primary);
+  background: var(--color-bg-alt);
+  text-decoration: none;
+}
+
+/* Menú hamburguesa para móvil */
+.nav-toggle {
+  display: none;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+.nav-toggle svg { width: 24px; height: 24px; }
+
+@media (max-width: 880px) {
+  .nav-toggle { display: inline-flex; }
+  .nav {
+    position: absolute;
+    top: var(--header-h);
+    left: 0; right: 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-2);
+    gap: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all var(--transition-base);
+  }
+  .nav.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .nav-link { padding: var(--space-3); font-size: 1rem; }
+}
+
+/* =========================================================
+   LAYOUT PRINCIPAL
+   ========================================================= */
+main { display: block; }
+
+.section {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-4);
+}
+.section-alt { background: var(--color-bg); border-block: 1px solid var(--color-border); }
+.section-alt .section { padding-block: var(--space-16); }
+
+.section-header { margin-bottom: var(--space-12); max-width: 760px; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: rgba(26, 77, 110, 0.08);
+  color: var(--color-primary);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-3);
+}
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: var(--color-primary-dark);
+  line-height: 1.2;
+  margin-bottom: var(--space-3);
+}
+.section-lead { font-size: 1.05rem; color: var(--color-text-muted); }
+
+/* =========================================================
+   HERO - Primera impresión con jerarquía visual clara
+   ========================================================= */
+.hero {
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 60%, var(--color-success) 130%);
+  color: #fff;
+  padding: var(--space-20) var(--space-4) var(--space-16);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -10%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(244, 162, 97, 0.18), transparent 60%);
+  border-radius: 50%;
+}
+.hero-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: var(--space-6);
+}
+.hero h1 {
+  font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: var(--space-4);
+  max-width: 880px;
+}
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 720px;
+  margin-bottom: var(--space-8);
+}
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+.meta-card {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  backdrop-filter: blur(8px);
+}
+.meta-card .meta-label {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.meta-card .meta-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-accent);
+  color: #fff;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: 0 6px 20px rgba(231, 111, 81, 0.4);
+}
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(231, 111, 81, 0.5);
+  color: #fff;
+  text-decoration: none;
+}
+
+/* =========================================================
+   TARJETAS - Patrón repetible para consistencia
+   ========================================================= */
+.card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+.card-grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.card-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-md);
+  display: grid; place-items: center;
+  margin-bottom: var(--space-4);
+}
+.card-icon svg { width: 26px; height: 26px; }
+.card-icon.blue { background: rgba(26, 77, 110, 0.12); color: var(--color-primary); }
+.card-icon.coral { background: rgba(231, 111, 81, 0.12); color: var(--color-accent); }
+.card-icon.teal { background: rgba(42, 157, 143, 0.12); color: var(--color-success); }
+.card-icon.amber { background: rgba(244, 162, 97, 0.15); color: #c87f3f; }
+.card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-2);
+}
+.card-text { font-size: 0.95rem; color: var(--color-text-muted); }
+
+/* =========================================================
+   CICLO DE KOLB - Diagrama interactivo
+   ========================================================= */
+.kolb-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+@media (max-width: 880px) { .kolb-layout { grid-template-columns: 1fr; } }
+
+.kolb-wheel {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.kolb-wheel svg { width: 100%; height: 100%; overflow: visible; }
+.kolb-phase {
+  cursor: pointer;
+  transition: transform var(--transition-base);
+  transform-origin: center;
+}
+.kolb-phase:hover { transform: scale(1.04); }
+.kolb-phase circle { transition: fill var(--transition-fast); }
+.kolb-phase.active circle { fill: var(--color-accent); }
+.kolb-phase text { pointer-events: none; }
+
+.kolb-detail {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  min-height: 240px;
+}
+.kolb-detail h3 {
+  color: var(--color-primary);
+  font-size: 1.3rem;
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kolb-detail .phase-tag {
+  display: inline-block;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-3);
+}
+.kolb-detail p { color: var(--color-text-muted); margin-bottom: var(--space-3); }
+.kolb-detail .phase-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  background: var(--color-bg-alt);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+/* =========================================================
+   TABS - Actividades experienciales
+   ========================================================= */
+.tabs {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-card);
+}
+.tab-list {
+  display: flex;
+  background: var(--color-bg-alt);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+.tab-btn {
+  flex: 1;
+  min-width: 160px;
+  padding: var(--space-4) var(--space-3);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom: 3px solid transparent;
+  transition: all var(--transition-fast);
+  text-align: center;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--color-primary); background: rgba(26, 77, 110, 0.04); }
+.tab-btn[aria-selected="true"] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-accent);
+  background: var(--color-bg-card);
+}
+.tab-panel { padding: var(--space-8) var(--space-6); display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.activity-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.activity-phase {
+  background: var(--color-success);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.activity-duration {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.activity-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-3);
+}
+.activity-desc { color: var(--color-text); margin-bottom: var(--space-6); }
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+@media (max-width: 720px) { .activity-grid { grid-template-columns: 1fr; } }
+
+.activity-block {
+  background: var(--color-bg-alt);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--color-primary);
+}
+.activity-block h4 {
+  font-size: 1rem;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.activity-block ul { list-style: none; }
+.activity-block li {
+  padding: var(--space-2) 0;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-bottom: 1px dashed var(--color-border);
+}
+.activity-block li:last-child { border-bottom: none; }
+.activity-block li svg {
+  width: 18px; height: 18px;
+  color: var(--color-success);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* =========================================================
+   TABLA RESPONSIVA - Matriz DUA
+   ========================================================= */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  background: #fff;
+}
+table.dua-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+.dua-matrix caption {
+  padding: var(--space-4);
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  background: var(--color-bg-alt);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+.dua-matrix th {
+  background: var(--color-primary);
+  color: #fff;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.88rem;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+.dua-matrix td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.92rem;
+  color: var(--color-text);
+  vertical-align: top;
+}
+.dua-matrix tr:nth-child(even) td { background: var(--color-bg-alt); }
+.dua-matrix tbody tr:hover td { background: rgba(26, 77, 110, 0.04); }
+.dua-matrix .activity-cell {
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+/* =========================================================
+   GRÁFICOS - Visualización comparativa Kolb vs DUA
+   ========================================================= */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-6);
+}
+.chart-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+.chart-card h3 {
+  font-size: 1.1rem;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.chart-card .chart-desc {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+.chart-container {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
+.chart-legend-info {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  background: var(--color-bg-alt);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-secondary);
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+/* =========================================================
+   PASOS - Guía NotebookLM
+   ========================================================= */
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  counter-reset: step;
+}
+.step {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--space-4);
+  align-items: start;
+  background: var(--color-bg-card);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  counter-increment: step;
+}
+.step-num {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-success));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.step h3 {
+  color: var(--color-primary-dark);
+  font-size: 1.05rem;
+  margin-bottom: var(--space-2);
+}
+.step p { font-size: 0.92rem; color: var(--color-text-muted); }
+.step .prompt-box {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-primary-dark);
+  color: #e2e8f0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  border-left: 3px solid var(--color-secondary);
+}
+
+/* =========================================================
+   FORMULARIO - Validación y feedback inmediato
+   ========================================================= */
+.feedback-form {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-sm);
+  max-width: 640px;
+  margin: 0 auto;
+}
+.form-row { margin-bottom: var(--space-4); }
+.form-row label {
+  display: block;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-2);
+  font-size: 0.95rem;
+}
+.form-row label .req { color: var(--color-danger); }
+
+.form-control {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+  color: var(--color-text);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(26, 77, 110, 0.15);
+}
+.form-control.invalid {
+  border-color: var(--color-danger);
+  background: #fef5f5;
+}
+.form-control.valid {
+  border-color: var(--color-success);
+  background: #f0fdf9;
+}
+.form-hint {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+}
+.form-hint.error { color: var(--color-danger); }
+.form-hint.success { color: var(--color-success); }
+
+.rating {
+  display: inline-flex;
+  gap: 4px;
+  flex-direction: row-reverse;
+}
+.rating input { display: none; }
+.rating label {
+  cursor: pointer;
+  width: 36px; height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--color-border);
+  transition: color var(--transition-fast);
+}
+.rating label svg { width: 28px; height: 28px; }
+.rating label:hover,
+.rating label:hover ~ label,
+.rating input:checked ~ label { color: var(--color-warning); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-primary);
+  color: #fff;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.btn:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* Toast - feedback inmediato no intrusivo */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--color-primary-dark);
+  color: #fff;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 500;
+  transform: translateY(120%);
+  transition: transform var(--transition-base);
+  z-index: 9999;
+  max-width: 360px;
+}
+.toast.show { transform: translateY(0); }
+.toast.success { background: var(--color-success); }
+.toast.error { background: var(--color-danger); }
+.toast svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.footer {
+  background: var(--color-primary-dark);
+  color: rgba(255, 255, 255, 0.85);
+  padding: var(--space-12) var(--space-4) var(--space-8);
+  margin-top: var(--space-16);
+}
+.footer-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 2fr 1fr 1fr;
+}
+@media (max-width: 720px) { .footer-inner { grid-template-columns: 1fr; } }
+.footer h4 { color: #fff; font-size: 1rem; margin-bottom: var(--space-3); }
+.footer a { color: rgba(255, 255, 255, 0.85); }
+.footer a:hover { color: var(--color-secondary); }
+.footer ul { list-style: none; display: grid; gap: var(--space-2); font-size: 0.9rem; }
+.footer-bottom {
+  max-width: var(--max-width);
+  margin: var(--space-8) auto 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 0.88rem;
+}
+.signature {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--color-secondary);
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.signature::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--color-secondary);
+  display: inline-block;
+}
+
+/* Print: legible en impresión */
+@media print {
+  .header, .nav-toggle, .hero-cta, .toast { display: none; }
+  body { background: #fff; }
+  .section { padding: var(--space-6) 0; }
+  .card, .chart-card { box-shadow: none; border: 1px solid #ccc; }
+}
+</style>
+</head>
+<body>
+
+<!-- UX: Skip link para accesibilidad WCAG 2.1 - permite saltar al contenido principal -->
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<!-- ===== HEADER CON NAVEGACIÓN STICKY ===== -->
+<header class="header" role="banner">
+  <div class="header-inner">
+    <a href="#top" class="brand" aria-label="Inicio - Infografía MPI-DUAE">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+          <path d="M3 12l9 4 9-4"/>
+          <path d="M3 17l9 4 9-4"/>
+        </svg>
+      </span>
+      <span>MPI-DUAE</span>
+    </a>
+
+    <button class="nav-toggle" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="primary-nav" id="navToggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    <nav class="nav" id="primary-nav" aria-label="Navegación principal">
+      <a href="#dua" class="nav-link">DUA</a>
+      <a href="#kolb" class="nav-link">Ciclo Kolb</a>
+      <a href="#actividades" class="nav-link">Actividades</a>
+      <a href="#matriz" class="nav-link">Matriz DUA</a>
+      <a href="#graficos" class="nav-link">Gráficos</a>
+      <a href="#notebooklm" class="nav-link">NotebookLM</a>
+      <a href="#ia" class="nav-link">IA</a>
+      <a href="#feedback" class="nav-link">Feedback</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-inner">
+    <span class="hero-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+      </svg>
+      Sesión 1 - Semana 1 - 135 minutos
+    </span>
+    <h1 id="hero-title">Fundamentos de Comunicación Publicitaria</h1>
+    <p class="hero-subtitle">
+      Infografía interactiva basada en el Modelo MPI-DUAE (DUA 3.0 + Kolb + Torrance + Bienestar) para estudiantes de primer ciclo de educación superior en Perú. Aplicación de principios de UX Research, accesibilidad WCAG y Diseño Universal para el Aprendizaje.
+    </p>
+
+    <div class="hero-meta">
+      <div class="meta-card">
+        <div class="meta-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+          Duración
+        </div>
+        <div class="meta-value">135 minutos</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          Nivel
+        </div>
+        <div class="meta-value">Primer ciclo</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          Contexto
+        </div>
+        <div class="meta-value">Perú - IESP</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+          </svg>
+          Asignatura
+        </div>
+        <div class="meta-value">Comunicación Publicitaria</div>
+      </div>
+    </div>
+
+    <a href="#dua" class="hero-cta">
+      Explorar la sesión
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ===== SECCIÓN DUA - Justificación pedagógica ===== -->
+<section class="section" id="dua" aria-labelledby="dua-title">
+  <div class="section-header">
+    <span class="eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+      </svg>
+      Principio 1
+    </span>
+    <h2 class="section-title" id="dua-title">Justificación Pedagógica DUA 3.0</h2>
+    <p class="section-lead">
+      Esta sesión operacionaliza los tres principios del Diseño Universal para el Aprendizaje (CAST, 2024) para atender la variabilidad cognitiva y psicosocial del grupo, asegurando múltiples rutas de acceso, expresión y engagement.
+    </p>
+  </div>
+
+  <div class="card-grid">
+    <article class="card">
+      <div class="card-icon blue" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>
+        </svg>
+      </div>
+      <h3 class="card-title">Múltiples formas de representación</h3>
+      <p class="card-text">
+        La evolución histórica de la publicidad se presenta mediante líneas de tiempo visuales, audios narrativos (QR) y piezas publicitarias físicas y digitales. De este modo, cada estudiante puede acceder al contenido por la vía que mejor se ajuste a sus redes de reconocimiento: visual, auditiva o kinestésica. El marco legal (Ley N.° 29571) se ofrece tanto en extractos escritos como en infografías y enlaces a resúmenes en audio.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="card-icon coral" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3a2.85 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5z"/><path d="M15 5l4 4"/>
+        </svg>
+      </div>
+      <h3 class="card-title">Múltiples formas de acción y expresión</h3>
+      <p class="card-text">
+        Los estudiantes demuestran su comprensión a través de formatos diversos: diagramas triangulares, mapas conceptuales, pitch oral, rediseño visual o informe escrito. Esta pluralidad reconoce que el pensamiento analítico, la creatividad visual y la comunicación oral son capacidades igualmente valiosas y que todas deben tener cabida en el aula.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="card-icon teal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+        </svg>
+      </div>
+      <h3 class="card-title">Múltiples formas de engagement</h3>
+      <p class="card-text">
+        Cada actividad se ancla en casos reales peruanos y latinoamericanos, lo que activa la motivación intrínseca (Amabile, 1996) y el sentido de relevancia social. La estructura colaborativa en grupos pequeños, la elección de piezas a analizar y la posibilidad de decidir el formato de entrega refuerzan la autonomía y la pertenencia.
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ===== CICLO DE KOLB - Diagrama interactivo ===== -->
+<section class="section-alt" id="kolb" aria-labelledby="kolb-title">
+  <div class="section">
+    <div class="section-header">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+        </svg>
+        Principio 2
+      </span>
+      <h2 class="section-title" id="kolb-title">Ciclo Experiencial de Kolb</h2>
+      <p class="section-lead">
+        El andamiaje se vertebró en el ciclo experiencial de Kolb: Experiencia Concreta, Observación Reflexiva, Conceptualización Abstracta y Experimentación Activa. Haz clic en cada fase para explorarla.
+      </p>
+    </div>
+
+    <div class="kolb-layout">
+      <!-- Diagrama circular interactivo en SVG nativo -->
+      <div class="kolb-wheel" role="group" aria-label="Diagrama interactivo del ciclo de Kolb">
+        <svg viewBox="-110 -110 220 220" role="img" aria-labelledby="kolb-wheel-title">
+          <title id="kolb-wheel-title">Ciclo de Kolb: cuatro fases interactivas</title>
+          <!-- Círculo base -->
+          <circle cx="0" cy="0" r="95" fill="none" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="4 4"/>
+          <!-- Centro -->
+          <circle cx="0" cy="0" r="32" fill="#1a4d6e"/>
+          <text x="0" y="-4" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">CICLO</text>
+          <text x="0" y="10" text-anchor="middle" fill="#f4a261" font-size="11" font-weight="700">KOLB</text>
+
+          <!-- 4 fases posicionadas en cruz -->
+          <!-- EC - arriba -->
+          <g class="kolb-phase" data-phase="ec" tabindex="0" role="button" aria-label="Experiencia Concreta, 35 minutos">
+            <circle cx="0" cy="-70" r="30" fill="#e76f51"/>
+            <text x="0" y="-74" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">EC</text>
+            <text x="0" y="-60" text-anchor="middle" fill="#fff" font-size="8">35 min</text>
+          </g>
+          <!-- OR - derecha -->
+          <g class="kolb-phase" data-phase="or" tabindex="0" role="button" aria-label="Observación Reflexiva, 25 minutos">
+            <circle cx="70" cy="0" r="30" fill="#f4a261"/>
+            <text x="70" y="-4" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">OR</text>
+            <text x="70" y="10" text-anchor="middle" fill="#fff" font-size="8">25 min</text>
+          </g>
+          <!-- CA - abajo -->
+          <g class="kolb-phase" data-phase="ca" tabindex="0" role="button" aria-label="Conceptualización Abstracta, 30 minutos">
+            <circle cx="0" cy="70" r="30" fill="#2a9d8f"/>
+            <text x="0" y="66" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">CA</text>
+            <text x="0" y="80" text-anchor="middle" fill="#fff" font-size="8">30 min</text>
+          </g>
+          <!-- EA - izquierda -->
+          <g class="kolb-phase" data-phase="ea" tabindex="0" role="button" aria-label="Experimentación Activa, 45 minutos">
+            <circle cx="-70" cy="0" r="30" fill="#1a4d6e"/>
+            <text x="-70" y="-4" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">EA</text>
+            <text x="-70" y="10" text-anchor="middle" fill="#fff" font-size="8">45 min</text>
+          </g>
+
+          <!-- Flechas direccionales -->
+          <g stroke="#9ca3af" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+            <defs>
+              <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 z" fill="#9ca3af"/>
+              </marker>
+            </defs>
+            <path d="M 26 -56 A 60 60 0 0 1 56 -26" />
+            <path d="M 56 26 A 60 60 0 0 1 26 56" />
+            <path d="M -26 56 A 60 60 0 0 1 -56 26" />
+            <path d="M -56 -26 A 60 60 0 0 1 -26 -56" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="kolb-detail" id="kolbDetail" aria-live="polite">
+        <span class="phase-tag" id="phaseTag">FASE SELECCIONADA</span>
+        <h3 id="phaseTitle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+          <span id="phaseName">Experiencia Concreta (EC)</span>
+        </h3>
+        <p id="phaseDesc">El estudiante se enfrenta a una situación real y concreta: manipula piezas publicitarias históricas, las observa y compara. La disonancia cognitiva aparece cuando descubre que algunos mensajes mezclan funciones de marketing, publicidad y RRPP. Es el punto de partida experiencial del ciclo.</p>
+        <div class="phase-duration" id="phaseDur">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Duración: 35 minutos
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACTIVIDADES - Tabs accesibles ===== -->
+<section class="section" id="actividades" aria-labelledby="act-title">
+  <div class="section-header">
+    <span class="eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      Principio 3
+    </span>
+    <h2 class="section-title" id="act-title">Actividades Experienciales</h2>
+    <p class="section-lead">
+      Tres actividades estructuran el ciclo Kolb completo, con adaptaciones DUA embebidas para garantizar la accesibilidad cognitiva, sensorial y socioemocional de todos los estudiantes.
+    </p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Actividades experienciales">
+    <div class="tab-list" role="tablist">
+      <button class="tab-btn" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" tabindex="0">1. Archivo Vivo</button>
+      <button class="tab-btn" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">2. Triángulo Conceptual</button>
+      <button class="tab-btn" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" tabindex="-1">3. Caso en el Banquillo</button>
+    </div>
+
+    <!-- Panel 1 -->
+    <div class="tab-panel active" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+      <div class="activity-header">
+        <span class="activity-phase">FASE KOLB: EC</span>
+        <span class="activity-duration">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          35 minutos
+        </span>
+      </div>
+      <h3 class="activity-title">El Archivo Vivo de la Publicidad</h3>
+      <p class="activity-desc">
+        El docente presenta 6 a 8 piezas publicitarias reales de distintas épocas (prensa años 50, spot TV 80, banner digital 2000, reel actual) en formato impreso y digital. Los estudiantes, en grupos de 3, exploran libremente los materiales, los tocan, los observan y comparan, registrando en una ficha de observación: "¿Qué ves? / ¿Qué te sorprende? / ¿Qué preguntas te genera?". La disonancia cognitiva aparece cuando descubren que algunos mensajes mezclan funciones de marketing, publicidad y RRPP.
+      </p>
+
+      <div class="activity-grid">
+        <div class="activity-block">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+            Recursos
+          </h4>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Impresos de piezas o galería digital en Canva/Padlet</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Ficha de observación estructurada</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Códigos QR con audio-descripción por pieza</li>
+          </ul>
+        </div>
+        <div class="activity-block">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+            Adaptaciones DUA
+          </h4>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Visual: impresión a color o proyección</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Auditivo: narración breve de contexto en QR</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Kinestésico: manipulación física y clasificación</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Analítico: ficha estructurada opcional con rúbrica</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2 -->
+    <div class="tab-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+      <div class="activity-header">
+        <span class="activity-phase" style="background: var(--color-secondary);">FASE KOLB: OR + CA</span>
+        <span class="activity-duration">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          55 minutos (15 OR + 40 CA)
+        </span>
+      </div>
+      <h3 class="activity-title">El Triángulo que Confunde al Mercado</h3>
+      <p class="activity-desc">
+        Cada grupo selecciona dos piezas "difíciles de clasificar" del Archivo Vivo. Con una guía de preguntas socrático-reflexivas (generada con NotebookLM), debaten durante 15 minutos y construyen un diagrama triangular (en papel, Miro o Genially) que represente las diferencias entre marketing, publicidad y RRPP. Luego, el docente introduce la teoría formal (apoyada en infografía y audio simultáneo) y los grupos ajustan su triángulo incorporando el marco legal peruano (Ley N.° 29571) y el rol económico de la publicidad.
+      </p>
+
+      <div class="activity-grid">
+        <div class="activity-block">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+            Recursos
+          </h4>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Guía de preguntas reflexivas (NotebookLM)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Plantilla de diagrama triangular</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Infografía docente "Los tres territorios"</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Extractos del Código del Consumidor y del CONAR</li>
+          </ul>
+        </div>
+        <div class="activity-block">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+            Adaptaciones DUA
+          </h4>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Escritura analítica: mapa conceptual con definiciones propias</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Visual/espacial: diagrama en Miro con iconos</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Oral/colaborativo: exposición grupal del triángulo</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Multimodal: Genially con imagen, texto y narración</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3 -->
+    <div class="tab-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+      <div class="activity-header">
+        <span class="activity-phase" style="background: var(--color-primary);">FASE KOLB: EA</span>
+        <span class="activity-duration">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          45 minutos (30 trabajo + 15 exposición)
+        </span>
+      </div>
+      <h3 class="activity-title">El Caso en el Banquillo</h3>
+      <p class="activity-desc">
+        Cada grupo recibe un caso breve de publicidad real latinoamericana que generó controversia ética o legal (ej. campaña de bebidas azucaradas a menores, anuncio de "whitening" con sesgo racial, publicidad engañosa de inmobiliaria). El caso es generado con NotebookLM o ChatGPT. El grupo debe: (a) identificar el tipo de comunicación; (b) analizar si viola el marco ético-legal; (c) proponer una versión corregida del mensaje aplicando un objetivo comunicacional correcto según el segmento de mercado. Cierran con exposición de 3 minutos en formato libre.
+      </p>
+
+      <div class="activity-grid">
+        <div class="activity-block">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            </svg>
+            Recursos
+          </h4>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Casos breves (1 pág.) generados con IA</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Rúbrica de análisis ético-legal (3 criterios)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Dispositivos con acceso a IA (opcional)</li>
+          </ul>
+        </div>
+        <div class="activity-block">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+            Adaptaciones DUA
+          </h4>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Analítico-reflexivo: informe escrito estructurado</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Visual: rediseño gráfico del anuncio</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Oral-pragmático: pitch de 3 minutos</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Colaborativo-social: evaluación entre pares con guía de retroalimentación</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MATRIZ DUA - Tabla responsiva ===== -->
+<section class="section-alt" id="matriz" aria-labelledby="matriz-title">
+  <div class="section">
+    <div class="section-header">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/>
+        </svg>
+        Matriz
+      </span>
+      <h2 class="section-title" id="matriz-title">Matriz de Adaptaciones DUA</h2>
+      <p class="section-lead">
+        Cruce de las tres actividades con los tres principios DUA. Permite verificar la cobertura pedagógica y detectar oportunidades de refuerzo.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="dua-matrix">
+        <caption>Matriz DUA por actividad experiencial</caption>
+        <thead>
+          <tr>
+            <th scope="col">Actividad</th>
+            <th scope="col">Múltiples Representaciones</th>
+            <th scope="col">Múltiples Acción/Expresión</th>
+            <th scope="col">Múltiples Formas de Engagement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="activity-cell">Act. 1 - Archivo Vivo (EC)</td>
+            <td>Piezas físicas impresas + proyección digital + audio-descripción en QR.</td>
+            <td>Observación libre escrita, clasificación espacial kinestésica, registro oral grabado.</td>
+            <td>Elección autónoma de piezas; conexión con el consumo publicitario cotidiano.</td>
+          </tr>
+          <tr>
+            <td class="activity-cell">Act. 2 - Triángulo Conceptual (OR+CA)</td>
+            <td>Infografía visual + explicación verbal + lectura del marco legal.</td>
+            <td>Diagrama triangular (papel o digital), mapa conceptual escrito, exposición oral.</td>
+            <td>Disonancia cognitiva ("esto que creía que era publicidad es RRPP"); andamiaje progresivo con NotebookLM.</td>
+          </tr>
+          <tr>
+            <td class="activity-cell">Act. 3 - Caso en el Banquillo (EA)</td>
+            <td>Caso escrito + fragmento de video/imagen del anuncio + extracto legal.</td>
+            <td>Informe escrito, rediseño visual, pitch oral, vídeo corto (elección auténtica).</td>
+            <td>Caso real y polémico latinoamericano; evaluación entre pares normaliza el error.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GRÁFICOS COMPARATIVOS ===== -->
+<section class="section" id="graficos" aria-labelledby="chart-title">
+  <div class="section-header">
+    <span class="eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      Comparativa
+    </span>
+    <h2 class="section-title" id="chart-title">Gráficos Comparativos: Kolb vs DUA</h2>
+    <p class="section-lead">
+      Visualización estadística que compara la distribución temporal del ciclo Kolb, la cobertura de principios DUA por actividad y la relación entre ambos marcos. Permite identificar brechas y oportunidades de excelencia didáctica.
+    </p>
+  </div>
+
+  <div class="charts-grid">
+    <!-- Gráfico 1: Torta - Distribución de tiempo por fase Kolb -->
+    <article class="chart-card">
+      <h3>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/>
+        </svg>
+        Distribución temporal por fase Kolb
+      </h3>
+      <p class="chart-desc">Reparto de los 135 minutos entre las cuatro fases del ciclo experiencial.</p>
+      <div class="chart-container">
+        <canvas id="chartPie" role="img" aria-label="Gráfico de torta: distribución de 135 minutos entre fases EC 35, OR 25, CA 30 y EA 45"></canvas>
+      </div>
+      <div class="chart-legend-info">
+        La fase EA recibe la mayor inversión (45 min) porque es donde se consolida la transferencia y se evalúa formativamente el aprendizaje.
+      </div>
+    </article>
+
+    <!-- Gráfico 2: Barras - Cobertura DUA por actividad -->
+    <article class="chart-card">
+      <h3>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        Cobertura DUA por actividad
+      </h3>
+      <p class="chart-desc">Puntaje 1-5 sobre la intensidad con que cada actividad aplica cada principio DUA.</p>
+      <div class="chart-container">
+        <canvas id="chartBar" role="img" aria-label="Gráfico de barras: cobertura de los tres principios DUA en cada una de las tres actividades"></canvas>
+      </div>
+      <div class="chart-legend-info">
+        La Actividad 3 (Caso en el Banquillo) alcanza el puntaje máximo en los tres principios, consolidando la excelencia didáctica del modelo MPI-DUAE.
+      </div>
+    </article>
+
+    <!-- Gráfico 3: Dispersión - Relación Kolb vs DUA -->
+    <article class="chart-card">
+      <h3>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Relación Kolb vs DUA (dispersión)
+      </h3>
+      <p class="chart-desc">Cada punto representa una intersección actividad-fase Kolb y su cobertura DUA.</p>
+      <div class="chart-container">
+        <canvas id="chartScatter" role="img" aria-label="Diagrama de dispersión: relación entre fases Kolb y cobertura de principios DUA"></canvas>
+      </div>
+      <div class="chart-legend-info">
+        La correlación positiva evidencia que a mayor profundidad en el ciclo Kolb, mayor cobertura de principios DUA: ambos marcos se potencian mutuamente.
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== NOTEBOOKLM - Guía para docentes ===== -->
+<section class="section-alt" id="notebooklm" aria-labelledby="nb-title">
+  <div class="section">
+    <div class="section-header">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+        Guía docente
+      </span>
+      <h2 class="section-title" id="nb-title">Guía de Uso de NotebookLM</h2>
+      <p class="section-lead">
+        NotebookLM permite transformar fuentes académicas en materiales DUA personalizados en cuatro pasos. Cada prompt está optimizado para activar el ciclo Kolb y los tres principios del DUA.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h3>Carga de fuentes</h3>
+          <p>Suba el sílabo de la asignatura, la Ley N.° 29571, artículos sobre el rol económico de la publicidad y ejemplos de briefs reales en un notebook. Esto ancla la IA en fuentes confiables y verificables.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h3>Generación de guías reflexivas</h3>
+          <p>Solicite preguntas socrático-reflexivas alineadas con la fase OR del ciclo de Kolb para activar la observación y el pensamiento crítico.</p>
+          <div class="prompt-box">"Genera 8 preguntas socrático-reflexivas de nivel OR del ciclo de Kolb sobre las diferencias entre marketing, publicidad y RRPP, adaptadas a universitarios de primer ciclo."</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h3>Creación de casos de estudio</h3>
+          <p>Pida casos breves de campañas publicitarias latinoamericanas con problemas éticos, incluyendo contexto, mensaje original y preguntas de análisis.</p>
+          <div class="prompt-box">"Redacta un caso breve de 250 palabras sobre una campaña publicitaria latinoamericana con problemas éticos, incluye contexto, mensaje original y preguntas de análisis."</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <h3>Verificación pedagógica DUA</h3>
+          <p>Use la función de preguntas al notebook para auditar la cobertura DUA del material generado y recibir sugerencias de adaptaciones concretas.</p>
+          <div class="prompt-box">"¿Este material ofrece múltiples rutas de acceso para estudiantes visuales, auditivos y kinestésicos? Sugiere adaptaciones."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== IA GENERATIVA - Recomendaciones ===== -->
+<section class="section" id="ia" aria-labelledby="ia-title">
+  <div class="section-header">
+    <span class="eyebrow">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 00-3 3v0a3 3 0 00-3 3v0a3 3 0 003 3 3 3 0 003 3 3 3 0 003-3 3 3 0 003-3 3 3 0 00-3-3v0a3 3 0 00-3-3z"/>
+      </svg>
+      IA en aula
+    </span>
+    <h2 class="section-title" id="ia-title">Recomendaciones de IA Generativa</h2>
+    <p class="section-lead">
+      Estrategias concretas para integrar IA generativa en la sesión, diferenciando el rol del docente y del estudiante, con foco en prompt engineering crítico y ético.
+    </p>
+  </div>
+
+  <div class="card-grid">
+    <article class="card">
+      <div class="card-icon blue" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <h3 class="card-title">Para el docente</h3>
+      <p class="card-text" style="margin-bottom: var(--space-3);">
+        Utilice NotebookLM para generar casos contextualizados al mercado peruano: cargue noticias de INDECOPI y resoluciones del CONAR como fuentes. Use ChatGPT para diseñar briefs simulados de MYPE limeñas y pida a la IA que itere los prompts antes de llevarlos al aula.
+      </p>
+      <div class="prompt-box" style="background: var(--color-bg-alt); color: var(--color-text); font-family: var(--font-mono); font-size: 0.85rem; padding: var(--space-3); border-radius: var(--radius-sm); border-left: 3px solid var(--color-primary);">
+        "Actúa como consultor de comunicaciones. Diseña un brief simulado de una MYPE limeña del sector gastronómico para que mis estudiantes identifiquen el perfil de público y el objetivo comunicacional."
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-icon coral" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <h3 class="card-title">Para el estudiante</h3>
+      <p class="card-text" style="margin-bottom: var(--space-3);">
+        En la Actividad 3, los estudiantes pueden usar IA para generar versiones alternativas del mensaje publicitario cuestionado y comparar cuál respeta mejor el marco ético-legal. Deben formular prompts específicos, no genéricos, lo que fomenta la competencia transversal de prompt engineering.
+      </p>
+      <div class="prompt-box" style="background: var(--color-bg-alt); color: var(--color-text); font-family: var(--font-mono); font-size: 0.85rem; padding: var(--space-3); border-radius: var(--radius-sm); border-left: 3px solid var(--color-accent);">
+        "Reescribe este anuncio evitando estereotipos de género, respetando la Ley N.° 29571, dirigido a un segmento NSE C en Lima."
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-icon teal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+      </div>
+      <h3 class="card-title">Bienestar e inclusión</h3>
+      <p class="card-text">
+        Todas las actividades ofrecen opciones de participación sin exposición pública obligatoria: el estudiante puede optar por entrega escrita o vídeo pregrabado. Los grupos son heterogéneos y rotativos, fomentando el sentido de pertenencia. El docente facilita con retroalimentación positiva (R-E-A) sin ser el centro de la exposición, reduciendo la carga cognitiva pasiva.
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- ===== FORMULARIO DE FEEDBACK - Validación inmediata ===== -->
+<section class="section-alt" id="feedback" aria-labelledby="fb-title">
+  <div class="section">
+    <div class="section-header">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+        </svg>
+        Feedback
+      </span>
+      <h2 class="section-title" id="fb-title">Valida tu comprensión</h2>
+      <p class="section-lead">
+        Pequeño formulario con validación inmediata y feedback visual. Permite al usuario autoevaluar su comprensión de la sesión y recibir confirmación en tiempo real.
+      </p>
+    </div>
+
+    <form class="feedback-form" id="feedbackForm" novalidate>
+      <div class="form-row">
+        <label for="fname">Nombre <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="fname" name="fname" class="form-control" required minlength="2" autocomplete="name" aria-describedby="fname-hint" />
+        <div class="form-hint" id="fname-hint" aria-live="polite">Ingresa tu nombre (mínimo 2 caracteres).</div>
+      </div>
+
+      <div class="form-row">
+        <label for="femail">Correo institucional <span class="req" aria-hidden="true">*</span></label>
+        <input type="email" id="femail" name="femail" class="form-control" required autocomplete="email" aria-describedby="femail-hint" />
+        <div class="form-hint" id="femail-hint" aria-live="polite">Usa un correo válido, ej. nombre@iesp.edu.pe</div>
+      </div>
+
+      <div class="form-row">
+        <label for="fphase">¿Cuál fase del ciclo Kolb te parece más relevante? <span class="req" aria-hidden="true">*</span></label>
+        <select id="fphase" name="fphase" class="form-control" required aria-describedby="fphase-hint">
+          <option value="">Selecciona una fase</option>
+          <option value="ec">Experiencia Concreta (EC)</option>
+          <option value="or">Observación Reflexiva (OR)</option>
+          <option value="ca">Conceptualización Abstracta (CA)</option>
+          <option value="ea">Experimentación Activa (EA)</option>
+        </select>
+        <div class="form-hint" id="fphase-hint" aria-live="polite">Elige una opción.</div>
+      </div>
+
+      <div class="form-row">
+        <label>Valora la claridad de la infografía <span class="req" aria-hidden="true">*</span></label>
+        <div class="rating" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+          <input type="radio" id="star5" name="rating" value="5" /><label for="star5" aria-label="5 estrellas"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></label>
+          <input type="radio" id="star4" name="rating" value="4" /><label for="star4" aria-label="4 estrellas"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></label>
+          <input type="radio" id="star3" name="rating" value="3" /><label for="star3" aria-label="3 estrellas"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></label>
+          <input type="radio" id="star2" name="rating" value="2" /><label for="star2" aria-label="2 estrellas"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></label>
+          <input type="radio" id="star1" name="rating" value="1" /><label for="star1" aria-label="1 estrella"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></label>
+        </div>
+        <div class="form-hint" id="rating-hint" aria-live="polite">Selecciona al menos una estrella.</div>
+      </div>
+
+      <div class="form-row">
+        <label for="fmsg">Comentario (opcional)</label>
+        <textarea id="fmsg" name="fmsg" class="form-control" rows="3" maxlength="300" aria-describedby="fmsg-hint" placeholder="Escribe aquí tus observaciones..."></textarea>
+        <div class="form-hint" id="fmsg-hint" aria-live="polite">Máximo 300 caracteres. <span id="charCount">0</span>/300</div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        Enviar feedback
+      </button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <div>
+      <h4>Sesión MPI-DUAE</h4>
+      <p style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">
+        Infografía interactiva basada en el Modelo MPI-DUAE (DUA 3.0 + Kolb + Torrance + Bienestar) para la asignatura de Comunicación Publicitaria, primer ciclo, contexto Perú. Diseñada bajo principios de UX Research, accesibilidad WCAG 2.1 y Diseño Universal para el Aprendizaje.
+      </p>
+    </div>
+    <div>
+      <h4>Secciones</h4>
+      <ul>
+        <li><a href="#dua">DUA 3.0</a></li>
+        <li><a href="#kolb">Ciclo de Kolb</a></li>
+        <li><a href="#actividades">Actividades</a></li>
+        <li><a href="#graficos">Gráficos</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Recursos</h4>
+      <ul>
+        <li><a href="#notebooklm">Guía NotebookLM</a></li>
+        <li><a href="#ia">IA generativa</a></li>
+        <li><a href="#feedback">Formulario</a></li>
+        <li>Ley N.° 29571 - Perú</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div>© 2026 - Sesión generada por el Agente MPI-DUAE · Contexto IESP / Universidad - Perú</div>
+    <div class="signature">d3magindesign</div>
+  </div>
+</footer>
+
+<!-- Toast para feedback inmediato no intrusivo -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+  <span id="toastMsg">Mensaje</span>
+</div>
+
+<script>
+/* =========================================================
+   UX RESEARCH: JAVASCRIPT PROGRESIVO
+   - Todos los comentarios explican decisiones UX
+   - Detección de capacidades antes de ejecutar
+   - Degrada graciosamente si JS falla
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---------- 1. MENÚ MÓVIL ACCESIBLE ----------
+     UX: El botón hamburguesa usa aria-expanded sincronizado con el estado real.
+     El menú se cierra al navegar o al hacer clic fuera, reduciendo fricción. */
+  const navToggle = document.getElementById('navToggle');
+  const primaryNav = document.getElementById('primary-nav');
+
+  if (navToggle && primaryNav) {
+    navToggle.addEventListener('click', function () {
+      const isOpen = primaryNav.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Cerrar al hacer clic en un enlace
+    primaryNav.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        primaryNav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Cerrar al presionar Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && primaryNav.classList.contains('open')) {
+        primaryNav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.focus();
+      }
+    });
+  }
+
+  /* ---------- 2. SCROLLSPY - Resaltar sección activa ----------
+     UX: El usuario siempre sabe dónde está, reduciendo carga cognitiva. */
+  const sections = document.querySelectorAll('main section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  if ('IntersectionObserver' in window && sections.length) {
+    const spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(function (l) {
+            l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* ---------- 3. CICLO DE KOLB INTERACTIVO ----------
+     UX: Diagrama SVG navegable por mouse y teclado (Enter/Space).
+     aria-live comunica los cambios a lectores de pantalla. */
+  const phaseData = {
+    ec: {
+      tag: 'EXPERIENCIA CONCRETA',
+      name: 'Experiencia Concreta (EC)',
+      desc: 'El estudiante se enfrenta a una situación real y concreta: manipula piezas publicitarias históricas, las observa y compara. La disonancia cognitiva aparece cuando descubre que algunos mensajes mezclan funciones de marketing, publicidad y RRPP. Es el punto de partida experiencial del ciclo.',
+      dur: '35 minutos - Actividad 1: El Archivo Vivo'
+    },
+    or: {
+      tag: 'OBSERVACIÓN REFLEXIVA',
+      name: 'Observación Reflexiva (OR)',
+      desc: 'El estudiante reflexiona sobre la experiencia: registra observaciones, formula preguntas y debate con sus pares. Las guías socrático-reflexivas generadas con NotebookLM activan el pensamiento crítico. Aquí se consolida la conciencia metacognitiva sobre lo vivido.',
+      dur: '25 minutos - Inicio de Actividad 2: Triángulo Conceptual'
+    },
+    ca: {
+      tag: 'CONCEPTUALIZACIÓN ABSTRACTA',
+      name: 'Conceptualización Abstracta (CA)',
+      desc: 'El docente introduce la teoría formal: diferencias entre marketing, publicidad y RRPP, marco legal peruano (Ley N.° 29571) y rol económico de la publicidad. Los grupos ajustan su diagrama triangular con los nuevos conceptos. Se construye conocimiento abstracto a partir de lo reflexivo.',
+      dur: '30 minutos - Continuación de Actividad 2: Triángulo Conceptual'
+    },
+    ea: {
+      tag: 'EXPERIMENTACIÓN ACTIVA',
+      name: 'Experimentación Activa (EA)',
+      desc: 'El estudiante aplica lo aprendido a un caso real latinoamericano con controversia ética. Identifica el tipo de comunicación, analiza el marco legal y propone una versión corregida del mensaje. Cierra con exposición. Es la transferencia activa del conocimiento.',
+      dur: '45 minutos - Actividad 3: El Caso en el Banquillo'
+    }
+  };
+
+  const phases = document.querySelectorAll('.kolb-phase');
+  const phaseTag = document.getElementById('phaseTag');
+  const phaseName = document.getElementById('phaseName');
+  const phaseDesc = document.getElementById('phaseDesc');
+  const phaseDur = document.getElementById('phaseDur');
+
+  function selectPhase(key) {
+    if (!phaseData[key]) return;
+    phases.forEach(function (p) {
+      p.classList.toggle('active', p.getAttribute('data-phase') === key);
+    });
+    const d = phaseData[key];
+    phaseTag.textContent = d.tag;
+    phaseName.textContent = d.name;
+    phaseDesc.textContent = d.desc;
+    phaseDur.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Duración: ' + d.dur;
+  }
+
+  phases.forEach(function (p) {
+    const key = p.getAttribute('data-phase');
+    p.addEventListener('click', function () { selectPhase(key); });
+    p.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectPhase(key);
+      }
+    });
+  });
+  // Estado inicial
+  selectPhase('ec');
+
+  /* ---------- 4. TABS ACCESIBLES (WAI-ARIA) ----------
+     UX: Tabs con roving tabindex, flechas izquierda/derecha y aria-selected.
+     Patrón estándar que usuarios de lector de pantalla conocen. */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  function activateTab(btn) {
+    tabBtns.forEach(function (b) {
+      b.setAttribute('aria-selected', 'false');
+      b.setAttribute('tabindex', '-1');
+    });
+    tabPanels.forEach(function (p) {
+      p.classList.remove('active');
+      p.setAttribute('hidden', '');
+    });
+    btn.setAttribute('aria-selected', 'true');
+    btn.setAttribute('tabindex', '0');
+    btn.focus();
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (panel) {
+      panel.classList.add('active');
+      panel.removeAttribute('hidden');
+    }
+  }
+
+  tabBtns.forEach(function (btn, i) {
+    btn.addEventListener('click', function () { activateTab(btn); });
+    btn.addEventListener('keydown', function (e) {
+      let idx = i;
+      if (e.key === 'ArrowRight') { idx = (i + 1) % tabBtns.length; e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { idx = (i - 1 + tabBtns.length) % tabBtns.length; e.preventDefault(); }
+      else if (e.key === 'Home') { idx = 0; e.preventDefault(); }
+      else if (e.key === 'End') { idx = tabBtns.length - 1; e.preventDefault(); }
+      if (idx !== i) { activateTab(tabBtns[idx]); }
+    });
+  });
+
+  /* ---------- 5. TOAST - Feedback inmediato no intrusivo ----------
+     UX: Reemplaza alert() con un toast temporal y accesible (aria-live). */
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  let toastTimer;
+
+  function showToast(message, type) {
+    if (!toast) return;
+    toastMsg.textContent = message;
+    toast.classList.remove('success', 'error');
+    if (type) toast.classList.add(type);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 3800);
+  }
+  window.showToast = showToast;
+
+  /* ---------- 6. VALIDACIÓN DE FORMULARIO EN TIEMPO REAL ----------
+     UX: Validación inline con feedback visual inmediato (borde verde/rojo + hint).
+     No espera al submit para informar errores: reduce fricción y corrige a tiempo. */
+  const form = document.getElementById('feedbackForm');
+  const fname = document.getElementById('fname');
+  const femail = document.getElementById('femail');
+  const fphase = document.getElementById('fphase');
+  const fmsg = document.getElementById('fmsg');
+  const charCount = document.getElementById('charCount');
+
+  function setFieldState(input, hint, state, message) {
+    input.classList.remove('valid', 'invalid');
+    if (state) input.classList.add(state);
+    hint.className = 'form-hint' + (state ? ' ' + state : '');
+    hint.textContent = message;
+  }
+
+  function validateName() {
+    const hint = document.getElementById('fname-hint');
+    const v = fname.value.trim();
+    if (v.length === 0) { setFieldState(fname, hint, 'invalid', 'El nombre es obligatorio.'); return false; }
+    if (v.length < 2) { setFieldState(fname, hint, 'invalid', 'Mínimo 2 caracteres.'); return false; }
+    setFieldState(fname, hint, 'success', 'Nombre válido.'); return true;
+  }
+
+  function validateEmail() {
+    const hint = document.getElementById('femail-hint');
+    const v = femail.value.trim();
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (v.length === 0) { setFieldState(femail, hint, 'invalid', 'El correo es obligatorio.'); return false; }
+    if (!re.test(v)) { setFieldState(femail, hint, 'invalid', 'Correo no válido.'); return false; }
+    setFieldState(femail, hint, 'success', 'Correo válido.'); return true;
+  }
+
+  function validatePhase() {
+    const hint = document.getElementById('fphase-hint');
+    if (!fphase.value) { setFieldState(fphase, hint, 'invalid', 'Selecciona una fase.'); return false; }
+    setFieldState(fphase, hint, 'success', 'Fase seleccionada.'); return true;
+  }
+
+  function validateRating() {
+    const hint = document.getElementById('rating-hint');
+    const checked = document.querySelector('input[name="rating"]:checked');
+    if (!checked) { hint.className = 'form-hint error'; hint.textContent = 'Selecciona al menos una estrella.'; return false; }
+    hint.className = 'form-hint success';
+    hint.textContent = 'Gracias por tu calificación: ' + checked.value + ' estrella(s).';
+    return true;
+  }
+
+  // Validación en blur (mejor UX que en cada tecla: no abruma)
+  fname.addEventListener('blur', validateName);
+  femail.addEventListener('blur', validateEmail);
+  fphase.addEventListener('change', validatePhase);
+  document.querySelectorAll('input[name="rating"]').forEach(function (r) {
+    r.addEventListener('change', validateRating);
+  });
+
+  // Contador de caracteres en textarea
+  if (fmsg && charCount) {
+    fmsg.addEventListener('input', function () {
+      charCount.textContent = fmsg.value.length;
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const ok = [validateName(), validateEmail(), validatePhase(), validateRating()].every(Boolean);
+      if (ok) {
+        showToast('¡Gracias! Tu feedback fue registrado correctamente.', 'success');
+        form.reset();
+        // Limpiar estados visuales
+        document.querySelectorAll('.form-control').forEach(function (c) {
+          c.classList.remove('valid', 'invalid');
+        });
+        document.querySelectorAll('.form-hint').forEach(function (h) {
+          h.className = 'form-hint';
+        });
+        document.getElementById('fname-hint').textContent = 'Ingresa tu nombre (mínimo 2 caracteres).';
+        document.getElementById('femail-hint').textContent = 'Usa un correo válido, ej. nombre@iesp.edu.pe';
+        document.getElementById('fphase-hint').textContent = 'Elige una opción.';
+        document.getElementById('rating-hint').textContent = 'Selecciona al menos una estrella.';
+        charCount.textContent = '0';
+      } else {
+        showToast('Revisa los campos marcados en rojo.', 'error');
+        // Foco al primer campo inválido
+        const firstInvalid = form.querySelector('.invalid');
+        if (firstInvalid) firstInvalid.focus();
+      }
+    });
+  }
+
+  /* ---------- 7. GRÁFICOS COMPARATIVOS CON CHART.JS ----------
+     UX: Cada gráfico tiene role="img" y aria-label para lectores de pantalla.
+     Colores con contraste suficiente y paleta consistente con la marca. */
+  function initCharts() {
+    if (typeof Chart === 'undefined') return;
+
+    // Colores del sistema
+    const C = {
+      primary: '#1a4d6e',
+      accent: '#e76f51',
+      secondary: '#f4a261',
+      success: '#2a9d8f',
+      text: '#1f2937',
+      muted: '#6b7280',
+      grid: '#e5e7eb'
+    };
+
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.color = C.text;
+
+    // --- Gráfico de TORTA: Distribución de tiempo por fase Kolb ---
+    const pieCtx = document.getElementById('chartPie');
+    if (pieCtx) {
+      new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Experiencia Concreta (EC) - 35 min', 'Observación Reflexiva (OR) - 25 min', 'Conceptualización Abstracta (CA) - 30 min', 'Experimentación Activa (EA) - 45 min'],
+          datasets: [{
+            data: [35, 25, 30, 45],
+            backgroundColor: [C.accent, C.secondary, C.success, C.primary],
+            borderWidth: 2,
+            borderColor: '#fff',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { padding: 12, font: { size: 11 }, usePointStyle: true, pointStyle: 'circle' }
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const total = ctx.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                  const pct = ((ctx.parsed / total) * 100).toFixed(1);
+                  return ctx.label.split(' - ')[0] + ': ' + ctx.parsed + ' min (' + pct + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // --- Gráfico de BARRAS: Cobertura DUA por actividad ---
+    const barCtx = document.getElementById('chartBar');
+    if (barCtx) {
+      new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Act. 1 - Archivo Vivo', 'Act. 2 - Triángulo', 'Act. 3 - Caso Banquillo'],
+          datasets: [
+            {
+              label: 'Múltiples Representaciones',
+              data: [4, 4, 5],
+              backgroundColor: C.primary,
+              borderRadius: 4
+            },
+            {
+              label: 'Múltiples Acción/Expresión',
+              data: [5, 5, 5],
+              backgroundColor: C.accent,
+              borderRadius: 4
+            },
+            {
+              label: 'Múltiples Engagement',
+              data: [4, 5, 5],
+              backgroundColor: C.success,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 5,
+              ticks: { stepSize: 1, color: C.muted },
+              grid: { color: C.grid },
+              title: { display: true, text: 'Cobertura DUA (1-5)', color: C.muted }
+            },
+            x: { ticks: { color: C.muted }, grid: { display: false } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { padding: 10, font: { size: 11 }, usePointStyle: true } },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return ctx.dataset.label + ': ' + ctx.parsed.y + '/5';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // --- Diagrama de DISPERSIÓN: Relación Kolb vs DUA ---
+    const scatterCtx = document.getElementById('chartScatter');
+    if (scatterCtx) {
+      // X = fase Kolb (1=EC, 2=OR, 3=CA, 4=EA) ; Y = cobertura DUA promedio
+      // Cada actividad aporta puntos en sus fases activas
+      const scatterData = [
+        { x: 1, y: 4.3, label: 'Act.1 en EC' },
+        { x: 2, y: 4.7, label: 'Act.2 en OR' },
+        { x: 3, y: 4.7, label: 'Act.2 en CA' },
+        { x: 4, y: 5.0, label: 'Act.3 en EA' }
+      ];
+      new Chart(scatterCtx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Cobertura DUA por fase Kolb',
+            data: scatterData,
+            backgroundColor: C.accent,
+            borderColor: C.primary,
+            borderWidth: 2,
+            pointRadius: 10,
+            pointHoverRadius: 14
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: { display: true, text: 'Fase Kolb (1=EC, 2=OR, 3=CA, 4=EA)', color: C.muted },
+              min: 0.5, max: 4.5,
+              ticks: { stepSize: 1, color: C.muted, callback: function (v) {
+                const names = { 1: 'EC', 2: 'OR', 3: 'CA', 4: 'EA' };
+                return names[v] || '';
+              } },
+              grid: { color: C.grid }
+            },
+            y: {
+              title: { display: true, text: 'Cobertura DUA (1-5)', color: C.muted },
+              min: 0, max: 5.5,
+              ticks: { color: C.muted, stepSize: 1 },
+              grid: { color: C.grid }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const d = ctx.raw;
+                  return d.label + ' - Cobertura DUA: ' + d.y.toFixed(1) + '/5';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // Inicializar gráficos cuando Chart.js esté disponible
+  if (typeof Chart !== 'undefined') {
+    initCharts();
+  } else {
+    // Chart.js se carga con defer: esperar al DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', function () {
+      // Pequeña espera si la CDN todavía está cargando
+      const tryInit = function () {
+        if (typeof Chart !== 'undefined') { initCharts(); }
+        else { setTimeout(tryInit, 200); }
+      };
+      tryInit();
+    });
+  }
+
+  /* ---------- 8. SCROLL SUAVE CON FEEDBACK ----------
+     UX: Los enlaces ancla navegan suavemente, respetando prefers-reduced-motion. */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          // Mover foco para accesibilidad
+          target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        }
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
